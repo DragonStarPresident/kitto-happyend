@@ -1,0 +1,296 @@
+:root {
+  --ink: #2b2620;
+  --ink-soft: #6b6156;
+  --paper: rgba(246, 240, 228, 0.94);
+  --paper-line: rgba(120, 100, 80, 0.16);
+  --night: #0f1420;
+  --night-2: #1c2335;
+  --gold: #d9c48f;
+  --white: #f4f0e8;
+  --font: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", serif;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font-family: inherit; }
+
+/* 背景 */
+.bg {
+  position: fixed; inset: -20px;
+  background: radial-gradient(ellipse at 50% 30%, var(--night-2), var(--night) 70%);
+  background-size: cover; background-position: center;
+  filter: blur(6px) brightness(0.75);
+  transition: background 1.2s ease;
+  z-index: 0;
+}
+
+.screen { position: fixed; inset: 0; display: none; z-index: 1; }
+.screen.active { display: flex; }
+
+/* 入口: タイトルの絵をぼかして敷き、真ん中にひらくための一文 */
+#screen-gate { z-index: 3; cursor: pointer; background: #e9e4d8; align-items: center; justify-content: center; transition: opacity .7s ease; }
+#screen-gate.leaving { display: flex; opacity: 0; pointer-events: none; }
+#screen-title.from-gate .title-art { animation: none; } /* 入口の絵がすでに見えているので、絵は出し直さない */
+.gate-art {
+  position: absolute; inset: -30px;
+  background: url("../assets/title/top.jpg") 70% 50% / cover no-repeat;
+  filter: blur(14px) saturate(.7) brightness(1.08); opacity: .55;
+}
+.gate-wrap {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1.1em;
+  background: rgba(250,247,240,.78); border: 1px solid rgba(43,38,32,.25); border-radius: 6px;
+  padding: 2.2em 2.6em; cursor: pointer; color: var(--ink); font-family: var(--font);
+  box-shadow: 0 10px 40px rgba(0,0,0,.12);
+}
+.gate-wrap:hover .gate-open, .gate-wrap:focus-visible .gate-open { letter-spacing: .32em; }
+.gate-wrap:focus-visible { outline: 2px solid rgba(43,38,32,.4); outline-offset: 4px; }
+.gate-title { font-size: clamp(18px, 2.4vh, 22px); letter-spacing: .25em; font-weight: 600; }
+.gate-open { font-size: clamp(15px, 2vh, 18px); letter-spacing: .25em; transition: letter-spacing .3s; animation: gate-blink 2.4s ease-in-out infinite; }
+@keyframes gate-blink { 50% { opacity: .5; } }
+.gate-note { font-size: 12px; letter-spacing: .15em; color: var(--ink-soft); }
+
+/* タイトル: 草原の絵を全面に敷き、空の部分に縦書きの題字を置く */
+#screen-title { z-index: 2; background: #dfe9ee; overflow: hidden; }
+.title-art {
+  position: absolute; inset: 0;
+  background: url("../assets/title/top.jpg") 70% 50% / cover no-repeat;
+  animation: title-art 2.4s ease-out both;
+}
+.title-art::after { /* 題字の側だけ、紙の色でうっすら霞ませる */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to right, rgba(248,244,236,.55) 0%, rgba(248,244,236,.28) 34%, rgba(248,244,236,0) 58%);
+}
+@keyframes title-art { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.title-wrap {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  padding: clamp(28px, 8vh, 72px) clamp(24px, 8vw, 96px);
+}
+.title {
+  margin: 0; color: var(--ink); font-weight: 600;
+  writing-mode: vertical-rl;
+  font-size: clamp(30px, 6.4vh, 56px); letter-spacing: .22em; line-height: 1.25;
+  text-shadow: 0 0 18px rgba(255,255,255,.85), 0 0 4px rgba(255,255,255,.9);
+  animation: title-in 2s ease-out .6s both;
+}
+.title span { display: block; }
+.title span:last-child { margin-block-start: .55em; padding-top: 2.2em; }
+@keyframes title-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.btn-start { /* 押せるものだとすぐわかるよう、濃い地に白い字で、ゆっくり呼吸させる */
+  display: inline-flex; align-items: center; gap: .7em;
+  background: rgba(43,38,32,.86); border: 1px solid rgba(255,255,255,.55); color: #fbf7ee;
+  font-size: clamp(18px, 2.6vh, 22px); letter-spacing: .35em; padding: .8em 2.2em .8em 2.4em;
+  border-radius: 999px; cursor: pointer;
+  box-shadow: 0 6px 22px rgba(0,0,0,.28), 0 0 0 0 rgba(255,255,255,.5);
+  transition: background .2s, transform .2s;
+  animation: title-in 1.6s ease-out 1.6s both, breathe 2.8s ease-in-out 3.4s infinite;
+}
+.btn-start::before { content: "▶"; font-size: .7em; letter-spacing: 0; opacity: .85; }
+.btn-start:hover, .btn-start:focus-visible { background: rgba(43,38,32,.98); transform: translateY(-2px); outline: none; }
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 6px 22px rgba(0,0,0,.28), 0 0 0 0 rgba(255,255,255,.55); }
+  50% { box-shadow: 0 6px 22px rgba(0,0,0,.28), 0 0 0 10px rgba(255,255,255,0); }
+}
+@media (max-aspect-ratio: 3/4) { /* 縦長の画面では、人物を右端に寄せ、左の空に題字を置く */
+  .title-art { background-position: 58% 50%; }
+  .title { font-size: clamp(26px, 5.4vh, 44px); }
+}
+
+/* 日記 */
+#screen-diary { align-items: center; justify-content: center; padding: 16px; }
+.diary {
+  position: relative; width: 100%; max-width: 640px; height: min(86vh, 860px);
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  font-size: clamp(15px, 2.3vw, 17px);
+  cursor: pointer; user-select: none;
+}
+.page {
+  position: absolute; inset: 0; padding: 1.6em 1.6em 2.4em; overflow: hidden;
+  line-height: 2.1em;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.1em - 1px), var(--paper-line) calc(2.1em - 1px), var(--paper-line) 2.1em);
+  background-origin: content-box;
+  background-clip: padding-box;
+}
+.page.turn { animation: turn .45s ease; }
+@keyframes turn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.ln { margin: 0; min-height: 2.1em; white-space: pre-wrap; }
+.ln.date { font-weight: 600; letter-spacing: .2em; }
+.ln.uneasy { color: #3c3530; }
+.ln.broken { color: #4a3530; letter-spacing: .04em; }
+.ln.chosen { }
+.ln .strike { text-decoration: line-through; opacity: .55; }
+.ln.blank { min-height: 4.2em; }
+.next-mark {
+  position: absolute; right: 1.4em; bottom: .8em; color: var(--ink-soft); font-size: 12px;
+  opacity: 0; animation: blink 1.2s infinite;
+}
+.next-mark.show { opacity: 1; }
+.day-label { /* 常に左下に、今が何日目か */
+  position: absolute; left: 1.4em; bottom: .7em; z-index: 3; pointer-events: none;
+  font-size: .82em; letter-spacing: .18em; color: var(--ink-soft);
+}
+@keyframes blink { 50% { opacity: .2; } }
+
+.btn-menu {
+  position: absolute; top: 2px; right: 6px; z-index: 5;
+  background: none; color: var(--ink-soft); border: none;
+  width: 36px; height: 30px; font-size: 20px; line-height: 1; cursor: pointer; opacity: .7;
+}
+.btn-menu:hover { opacity: 1; }
+
+/* 選択 */
+.choice {
+  position: fixed; inset: 0; z-index: 4; display: flex; align-items: flex-end; justify-content: center;
+  background: linear-gradient(to bottom, transparent 40%, rgba(10,12,18,.45)); padding: 16px 16px 6vh;
+}
+.choice[hidden] { display: none; }
+.choice-box {
+  width: 100%; max-width: 520px; background: rgba(250,246,238,.98);
+  border: 1px solid rgba(43,38,32,.25); box-shadow: 0 16px 40px rgba(0,0,0,.45);
+  padding: 18px; animation: pop .25s ease;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.choice-options { display: flex; flex-direction: column; gap: 10px; }
+.choice-opt {
+  text-align: left; background: none; border: 1px solid rgba(43,38,32,.3); color: var(--ink);
+  padding: 12px 14px; font-size: 16px; line-height: 1.6; cursor: pointer;
+}
+.choice-opt:hover, .choice-opt:focus { background: rgba(43,38,32,.07); outline: none; }
+
+/* 本 */
+#screen-book { align-items: center; justify-content: center; padding: 16px; }
+.book {
+  width: 100%; max-width: 680px; height: min(90vh, 900px); display: flex; flex-direction: column;
+  background: var(--paper); box-shadow: 0 18px 50px rgba(0,0,0,.5); border-radius: 3px;
+}
+.book-head { padding: 22px 24px 12px; border-bottom: 1px solid var(--paper-line); text-align: center; }
+.book-title { font-size: 20px; font-weight: 600; letter-spacing: .1em; }
+.book-meta { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+.book-body { flex: 1; overflow-y: auto; padding: 18px 24px; line-height: 2.1; font-size: 16px; }
+.book-body p { margin: 0; }
+.book-body .date { font-weight: 600; margin-top: 1.4em; letter-spacing: .2em; }
+.book-body .blank-pages { color: var(--ink-soft); text-align: center; margin: 3em 0; }
+.book-actions { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--paper-line); flex-wrap: wrap; justify-content: center; }
+
+/* 汎用 */
+.overlay {
+  position: fixed; inset: 0; z-index: 10; background: rgba(10,12,18,.6);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.overlay[hidden] { display: none; }
+.panel {
+  width: 100%; max-width: 340px; background: rgba(250,246,238,.98); padding: 20px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.panel-wide { max-width: 520px; max-height: 80vh; }
+.panel-title { font-weight: 600; text-align: center; letter-spacing: .15em; margin-bottom: 4px; }
+.panel-text { line-height: 1.8; text-align: center; margin-bottom: 6px; }
+.btn {
+  background: none; border: 1px solid rgba(43,38,32,.35); color: var(--ink);
+  padding: 10px 14px; font-size: 15px; cursor: pointer;
+}
+.btn:hover { background: rgba(43,38,32,.07); }
+.btn-sub { border-color: transparent; color: var(--ink-soft); }
+.setting { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.library-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.library-item { text-align: left; }
+.library-empty { color: var(--ink-soft); text-align: center; padding: 20px 0; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 20;
+  background: rgba(15,20,32,.9); color: var(--white); padding: 10px 18px; font-size: 14px;
+}
+.toast[hidden] { display: none; }
+
+@media (max-width: 520px) {
+  .diary { height: calc(100vh - 32px); height: calc(100dvh - 32px); }
+  .page { padding: 1.6em 1.1em 2.4em; }
+}
+
+/* 問いかけ */
+#screen-ask { align-items: center; justify-content: center; padding: 24px 16px; }
+.ask-wrap[hidden] { display: none; }
+.ask-wrap { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 22px; animation: fadein .6s ease; }
+.ask-count { color: rgba(244,240,232,.45); font-size: 13px; letter-spacing: .3em; }
+.ask-text { color: var(--white); font-size: clamp(18px, 4.6vw, 22px); letter-spacing: .08em; line-height: 1.8; text-align: center; word-break: auto-phrase; text-wrap: balance; }
+.ask-options { max-width: 440px; }
+.ask-options { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.ask-opt {
+  background: none; border: 1px solid rgba(244,240,232,.35); color: var(--white);
+  font-size: 16px; letter-spacing: .08em; padding: 13px 16px; cursor: pointer; transition: background .2s;
+}
+.ask-opt:hover, .ask-opt:focus { background: rgba(244,240,232,.1); outline: none; }
+.star-card {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  color: var(--white); animation: fadein 1s ease;
+}
+.star-card[hidden] { display: none; }
+.star-card-name { font-size: clamp(22px, 6vw, 30px); letter-spacing: .15em; font-weight: 600; }
+.star-card-sub { font-size: 14px; color: rgba(244,240,232,.6); letter-spacing: .3em; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* 絵日記の絵 */
+.pic {
+  position: relative; height: calc(2.1em * 6); margin: 0; overflow: hidden;
+  border: 1px solid rgba(43,38,32,.18); border-radius: 2px;
+  background: linear-gradient(160deg, #e3dccd, #d6cebe);
+}
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.15) saturate(.9); }
+.pic.composed { position: relative; overflow: hidden; background-size: cover; background-position: center; filter: sepia(.15) saturate(.9); }
+/* シルエットは膝から上なので、絵の下端にそろえる。背景に埋もれないよう、足元の霞と白い縁取りをつける */
+.pic .pic-haze { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(236,230,218,.62) 0%, rgba(236,230,218,.34) 38%, rgba(236,230,218,0) 72%); }
+.pic .pic-chara { width: auto; height: auto; object-fit: contain; position: absolute; bottom: 0; transform: translateX(-50%);
+  filter: drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 4px rgba(255,255,255,.7)) drop-shadow(0 0 10px rgba(255,255,255,.35)); }
+.pic .pic-machine { width: auto; object-fit: contain; position: absolute; bottom: 0; left: 22%; height: 92%; transform: translateX(-50%);
+  filter: drop-shadow(0 0 4px rgba(255,255,255,.5)); }
+.pic.placeholder { display: flex; align-items: center; justify-content: center; border-style: dashed; }
+.pic .pic-label { color: var(--ink-soft); font-size: 13px; letter-spacing: .2em; }
+.book-body .pic { height: auto; aspect-ratio: 16 / 7; margin: .6em 0; }
+@media (max-width: 520px) { .pic { height: calc(2.1em * 5); } }
+
+/* プレイヤーの書き込み */
+.write-box { display: flex; flex-direction: column; gap: 10px; }
+.write-text {
+  width: 100%; resize: none; font-family: var(--font); font-size: 16px; line-height: 2;
+  color: #1f2a44; background: rgba(255,255,255,.6); border: 1px solid rgba(43,38,32,.3); padding: 10px 12px;
+}
+.write-text:focus { outline: none; border-color: rgba(43,38,32,.6); }
+.write-actions { display: flex; align-items: center; justify-content: space-between; }
+.write-count { font-size: 12px; color: var(--ink-soft); }
+.ln.written, .book-body .written { color: #1f2a44; }
+
+/* The End */
+.ln.theend, .book-body .theend { text-align: center; letter-spacing: .3em; margin-top: 2.1em; font-weight: 600; }
+
+/* エンドクレジット */
+#screen-credits { z-index: 4; background: var(--night); color: var(--white); cursor: pointer; overflow: hidden; }
+.credits-roll { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); }
+.credits-inner { position: absolute; left: 0; right: 0; top: 100%; text-align: center; padding: 0 16px; }
+@keyframes credits-roll { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 100vh)); } }
+.cr-game { font-size: clamp(22px, 4vw, 32px); letter-spacing: .14em; font-weight: 600; margin-bottom: 1.4em; }
+.cr-end { font-size: 15px; letter-spacing: .12em; color: var(--gold); line-height: 2; }
+.cr-gap { height: 22vh; }
+.cr-role { font-size: 12px; letter-spacing: .35em; color: rgba(244,240,232,.55); margin-top: 3.2em; }
+.cr-name { font-size: clamp(17px, 2.6vw, 21px); letter-spacing: .16em; line-height: 2; }
+.cr-thanks { font-size: 15px; letter-spacing: .12em; line-height: 2; color: rgba(244,240,232,.85); }
+.cr-fin { font-size: 20px; letter-spacing: .3em; }
+.credits-skip { position: absolute; right: 16px; bottom: 14px; font-size: 12px; letter-spacing: .12em; color: rgba(244,240,232,.4); }
+/* バッド・ビターの後の、流さないクレジット（一枚で出す） */
+#screen-credits.static .credits-roll { -webkit-mask-image: none; mask-image: none; overflow-y: auto; display: flex; }
+#screen-credits.static .credits-inner { position: static; margin: auto; padding: 32px 16px 56px; opacity: 0; animation: credits-in 1.2s ease forwards !important; }
+@keyframes credits-in { from { opacity: 0; } to { opacity: 1; } }
+#screen-credits.static .cr-game { margin-bottom: .6em; }
+#screen-credits.static .cr-end { margin-bottom: 2.2em; }
+.cr-list { display: inline-grid; grid-template-columns: auto auto; column-gap: 1.6em; row-gap: .5em; text-align: left; align-items: baseline; }
+.cr-row { display: contents; }
+.cr-list .cr-role { margin-top: 0; text-align: right; letter-spacing: .25em; }
+.cr-list .cr-name { line-height: 1.6; font-size: clamp(15px, 2.2vw, 18px); }

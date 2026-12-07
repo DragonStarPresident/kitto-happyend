@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>きっと最後はハッピーエンド</title>
+<meta name="description" content="記憶を失った「僕」が、知らない星で過ごす十日間の日記。選んだ言葉と出会った人で、物語は千の結末に分かれていく。">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" type="image/png" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<!-- SNSで共有された時のカード。公開先のURLを変える時は、og:url・canonical・og:image・twitter:image と data/credits.js の url をまとめて書き換える -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="きっと最後はハッピーエンド">
+<meta property="og:title" content="きっと最後はハッピーエンド">
+<meta property="og:description" content="記憶を失った「僕」が、知らない星で過ごす十日間の日記。選んだ言葉と出会った人で、物語は千の結末に分かれていく。">
+<meta property="og:image" content="https://dragonstarpresident.github.io/kitto-happyend/assets/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="きっと最後はハッピーエンド　十日間の日記と、千の結末">
+<meta property="og:url" content="https://dragonstarpresident.github.io/kitto-happyend/">
+<link rel="canonical" href="https://dragonstarpresident.github.io/kitto-happyend/">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="きっと最後はハッピーエンド">
+<meta name="twitter:description" content="記憶を失った「僕」が、知らない星で過ごす十日間の日記。千の結末のうち、あなたはどれにたどり着くか。">
+<meta name="twitter:image" content="https://dragonstarpresident.github.io/kitto-happyend/assets/ogp.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261208c">
+</head>
+<body>
+
+<div id="bg" class="bg"></div>
+
+<!-- タイトル -->
+<!-- 入口: 最初のクリックで音を鳴らせるよう、タイトルの前に一枚はさむ -->
+<section id="screen-gate" class="screen">
+  <div class="gate-art" aria-hidden="true"></div>
+  <button id="btn-gate" class="gate-wrap">
+    <span class="gate-title">きっと最後はハッピーエンド</span>
+    <span class="gate-open">クリックorスペースで進める</span>
+    <span class="gate-note">♪ 音楽が流れます</span>
+  </button>
+</section>
+
+<section id="screen-title" class="screen">
+  <div class="title-art" aria-hidden="true"></div>
+  <div class="title-wrap">
+    <h1 class="title"><span>きっと最後は</span><span>ハッピーエンド</span></h1>
+    <button id="btn-start" class="btn-start">はじめる</button>
+  </div>
+</section>
+
+<!-- 問いかけ（日記の前） -->
+<section id="screen-ask" class="screen">
+  <div class="ask-wrap">
+    <div id="ask-count" class="ask-count"></div>
+    <div id="ask-text" class="ask-text"></div>
+    <div id="ask-options" class="ask-options"></div>
+  </div>
+  <div id="star-card" class="star-card" hidden>
+    <div class="star-card-sub star-card-top">舞台</div>
+    <div id="star-card-name" class="star-card-name"></div>
+    <div class="star-card-sub">での10日間の日記</div>
+  </div>
+</section>
+
+<!-- 日記 -->
+<section id="screen-diary" class="screen">
+  <div class="diary">
+    <button id="btn-menu" class="btn-menu" aria-label="メニュー">≡</button>
+    <div id="page" class="page"></div>
+    <div id="next-mark" class="next-mark">▼</div>
+    <div id="day-label" class="day-label" aria-live="polite"></div>
+  </div>
+  <div id="write" class="choice" hidden>
+    <div class="choice-box write-box">
+      <textarea id="write-text" class="write-text" rows="4" maxlength="200"></textarea>
+      <div class="write-actions">
+        <span id="write-count" class="write-count"></span>
+        <button id="write-ok" class="btn">書き留める</button>
+      </div>
+    </div>
+  </div>
+  <div id="choice" class="choice" hidden>
+    <div class="choice-box">
+      <div id="choice-options" class="choice-options"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 本（通読） -->
+<!-- エンドクレジット: 結末の後に流れる。クリックかスペースで飛ばせる -->
+<section id="screen-credits" class="screen">
+  <div class="credits-roll"><div id="credits-inner" class="credits-inner"></div></div>
+  <div class="credits-skip">クリックorスペースで進める</div>
+</section>
+
+<section id="screen-book" class="screen">
+  <div class="book">
+    <div class="book-head">
+      <div id="book-title" class="book-title"></div>
+      <div id="book-meta" class="book-meta"></div>
+    </div>
+    <div id="book-body" class="book-body"></div>
+    <div class="book-actions">
+      <button id="btn-book-x" class="btn">Xでポスト</button>
+      <button id="btn-book-copy" class="btn">全文をコピー</button>
+      <button id="btn-book-save" class="btn">テキストで保存</button>
+      <button id="btn-book-close" class="btn">閉じる</button>
+    </div>
+  </div>
+</section>
+
+<!-- メニュー -->
+<div id="menu" class="overlay" hidden>
+  <div class="panel">
+    <button class="btn" data-menu="log">これまでの日記</button>
+    <button class="btn" data-menu="undo">一つ前の選択肢に戻る</button>
+    <button class="btn" data-menu="library">読んだ本</button>
+    <button class="btn" data-menu="settings">設定</button>
+    <button class="btn" data-menu="restart">はじめからやり直す</button>
+    <button class="btn" data-menu="title">タイトルへ戻る</button>
+    <button class="btn btn-sub" data-menu="close">閉じる</button>
+  </div>
+</div>
+
+<!-- 読んだ本 -->
+<div id="library" class="overlay" hidden>
+  <div class="panel panel-wide">
+    <div class="panel-title">読んだ本</div>
+    <div id="library-list" class="library-list"></div>
+    <button class="btn btn-sub" data-close="library">閉じる</button>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div id="settings" class="overlay" hidden>
+  <div class="panel">
+    <div class="panel-title">設定</div>
+    <label class="setting">文字の速さ
+      <input id="set-speed" type="range" min="0" max="100" step="5">
+    </label>
+    <label class="setting">音量
+      <input id="set-volume" type="range" min="0" max="100" step="5">
+    </label>
+    <button class="btn btn-sub" data-close="settings">閉じる</button>
+  </div>
+</div>
+
+<!-- 確認 -->
+<div id="confirm" class="overlay" hidden>
+  <div class="panel">
+    <div id="confirm-text" class="panel-text"></div>
+    <button id="confirm-yes" class="btn">はい</button>
+    <button id="confirm-no" class="btn btn-sub">いいえ</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/core.js?v=20261208c"></script>
+<script src="data/common.js?v=20261208c"></script>
+<script src="data/star_modern.js?v=20261208c"></script>
+<script src="data/star_modern_romance.js?v=20261208c"></script>
+<script src="data/star_sf.js?v=20261208c"></script>
+<script src="data/star_sf_adventure.js?v=20261208c"></script>
+<script src="data/star_sf_romance.js?v=20261208c"></script>
+<script src="data/star_sf_war.js?v=20261208c"></script>
+<script src="data/star_modern_adventure.js?v=20261208c"></script>
+<script src="data/star_modern_riot.js?v=20261208c"></script>
+<script src="data/star_fantasy.js?v=20261208c"></script>
+<script src="data/star_fantasy_war.js?v=20261208c"></script>
+<script src="data/star_fantasy_romance.js?v=20261208c"></script>
+<script src="data/star_fantasy_adventure.js?v=20261208c"></script>
+<script src="data/star_modern_zfinale_romance.js?v=20261208c"></script>
+<script src="data/star_modern_zfinale_adventure.js?v=20261208c"></script>
+<script src="data/star_modern_zfinale_war.js?v=20261208c"></script>
+<script src="data/star_fantasy_zfinale_romance.js?v=20261208c"></script>
+<script src="data/star_fantasy_zfinale_adventure.js?v=20261208c"></script>
+<script src="data/star_fantasy_zfinale_war.js?v=20261208c"></script>
+<script src="data/star_sf_zfinale_romance.js?v=20261208c"></script>
+<script src="data/star_sf_zfinale_adventure.js?v=20261208c"></script>
+<script src="data/star_sf_zfinale_war.js?v=20261208c"></script>
+<script src="data/credits.js?v=20261208c"></script>
+<script src="data/endings.js?v=20261208c"></script>
+<script src="js/state.js?v=20261208c"></script>
+<script src="js/engine.js?v=20261208c"></script>
+<script src="js/renderer.js?v=20261208c"></script>
+<script src="js/main.js?v=20261208c"></script>
+</body>
+</html>
