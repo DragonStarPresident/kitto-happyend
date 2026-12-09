@@ -14,6 +14,10 @@
 
   // ---------- 画面 ----------
 
+  // 指で触る端末（スマホ・タブレット）では、案内を「タップで進める」にする
+  const isTouch = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  if (isTouch) document.querySelectorAll(".gate-open, .credits-skip").forEach((el) => { el.textContent = "タップで進める"; });
+
   function show(id) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
     if (id === "screen-title") playTitleBgm();
@@ -24,17 +28,41 @@
 
   // ---------- 音楽 ----------
 
+  // iPhone・iPad では、音の要素の音量を JavaScript から変えられない（いつも最大になる）。
+  // その時だけ、Web Audio の音量つまみを通して鳴らし、フェードや問いかけ中の小さな音を効かせる
+  const canSetVolume = (() => { try { const t = new Audio(); t.volume = 0.5; return t.volume === 0.5; } catch (e) { return true; } })();
+  let actx = null;
+  function hookGain(a) {
+    if (canSetVolume || a._gain || !/^https?:$/.test(location.protocol)) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) {
+        actx = new AC();
+        // 消音スイッチが入っていても、これまでどおり曲が鳴るように
+        try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+      }
+      const src = actx.createMediaElementSource(a);
+      const g = actx.createGain();
+      src.connect(g); g.connect(actx.destination);
+      a._gain = g;
+    } catch (e) {}
+  }
+  const getVol = (a) => (a._gain ? a._gain.gain.value : a.volume);
+  const setVol = (a, v) => { if (a._gain) a._gain.gain.value = v; else a.volume = v; };
+  document.addEventListener("pointerdown", () => { if (actx && actx.state === "suspended") actx.resume().catch(() => {}); }, true);
+
   // 音を止める時は、いつもフェードアウト（ms かけて音量を 0 にしてから止める）
   const FADE_MS = 2500;
   function fadeOut(a, ms, done) {
     if (!a) return;
     clearInterval(a._fade);
     if (a.paused) { if (done) done(); return; }
-    const from = a.volume, step = 50, n = Math.max(1, Math.round(ms / step));
+    const from = getVol(a), step = 50, n = Math.max(1, Math.round(ms / step));
     let i = 0;
     a._fade = setInterval(() => {
       i++;
-      a.volume = Math.max(0, from * (1 - i / n));
+      setVol(a, Math.max(0, from * (1 - i / n)));
       if (i >= n) { clearInterval(a._fade); a.pause(); a.currentTime = 0; if (done) done(); }
     }, step);
   }
@@ -46,7 +74,8 @@
       if (bgm.el) fadeOut(bgm.el, FADE_MS);
       const a = new Audio("assets/bgm/" + name + ".mp3");
       a.loop = true;
-      a.volume = HAE.store.settings().volume / 100;
+      hookGain(a);
+      setVol(a, HAE.store.settings().volume / 100);
       a.play().catch(() => {});
       a.onerror = () => {};
       bgm.el = a; bgm.name = name;
@@ -68,11 +97,13 @@
         title.el = new Audio("assets/bgm/title.mp3");
         title.el.loop = true;
         title.el.onerror = () => {};
+        hookGain(title.el);
       }
       clearInterval(title.fade);
       const a = title.el;
       clearInterval(a._fade); a._fading = false;
-      a.volume = HAE.store.settings().volume / 100;
+      setVol(a, HAE.store.settings().volume / 100);
+      if (actx && actx.state === "suspended") actx.resume().catch(() => {});
       a.play().catch(() => {
         const kick = () => {
           document.removeEventListener("pointerdown", kick, true);
@@ -92,8 +123,8 @@
     if (a.paused) a.play().catch(() => {});
     const goal = titleTarget();
     title.fade = setInterval(() => {
-      a.volume = Math.max(goal, a.volume - 0.02);
-      if (a.volume <= goal) clearInterval(title.fade);
+      setVol(a, Math.max(goal, getVol(a) - 0.02));
+      if (getVol(a) <= goal) clearInterval(title.fade);
     }, 60);
   }
   function stopTitleBgm() {
@@ -563,8 +594,8 @@
     });
     $("set-volume").addEventListener("input", (e) => {
       const st = HAE.store.settings(); st.volume = +e.target.value; HAE.store.saveSettings(st);
-      if (bgm.el) bgm.el.volume = st.volume / 100;
-      if (title.el) title.el.volume = titleTarget();
+      if (bgm.el) setVol(bgm.el, st.volume / 100);
+      if (title.el) setVol(title.el, titleTarget());
     });
 
     $("btn-book-close").addEventListener("click", () => {

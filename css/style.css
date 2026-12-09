@@ -98,8 +98,9 @@ button { font-family: inherit; }
   0%, 100% { box-shadow: 0 6px 22px rgba(0,0,0,.28), 0 0 0 0 rgba(255,255,255,.55); }
   50% { box-shadow: 0 6px 22px rgba(0,0,0,.28), 0 0 0 10px rgba(255,255,255,0); }
 }
-@media (max-aspect-ratio: 3/4) { /* 縦長の画面では、人物を右端に寄せ、左の空に題字を置く */
-  .title-art { background-position: 58% 50%; }
+@media (max-aspect-ratio: 3/4) { /* 縦長の画面では、縦長用の絵に替える。人物は右に、左上の空に題字を置く */
+  .title-art { background-image: url("../assets/title/top_sp.jpg"); background-position: 62% 50%; }
+  .gate-art { background-image: url("../assets/title/top_sp.jpg"); background-position: 60% 50%; }
   .title { font-size: clamp(26px, 5.4vh, 44px); }
 }
 
@@ -294,3 +295,78 @@ button { font-family: inherit; }
 .cr-row { display: contents; }
 .cr-list .cr-role { margin-top: 0; text-align: right; letter-spacing: .25em; }
 .cr-list .cr-name { line-height: 1.6; font-size: clamp(15px, 2.2vw, 18px); }
+
+/* ---------- スマホ・タブレット ---------- */
+html, body {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* 二度押しの拡大と、タップの遅れをなくす */
+  overscroll-behavior: none;
+}
+.diary, .choice, .overlay, #screen-gate, #screen-credits { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.write-text, .book-body { -webkit-user-select: text; user-select: text; }
+
+/* 画面の高さは、アドレスバーの出し入れに合わせる */
+.diary { height: min(86vh, 860px); height: min(86dvh, 860px); }
+.book { height: min(90vh, 900px); height: min(90dvh, 900px); }
+.panel-wide { max-height: 80vh; max-height: 80dvh; }
+
+/* 切り欠き・角丸の画面で、内容が隠れないように */
+#screen-diary, #screen-book {
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.choice { padding-bottom: max(6vh, calc(env(safe-area-inset-bottom) + 16px)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.overlay { padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.toast { bottom: calc(28px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); text-align: center; }
+
+/* メニューなどの小窓が、横向きの低い画面でもはみ出さないように */
+.panel { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* 入口の題字は、狭い画面でも途中で折り返さない */
+.gate-title { white-space: nowrap; }
+@media (max-width: 420px) {
+  .gate-wrap { padding: 1.8em 1.4em; margin: 0 16px; }
+  .gate-title { font-size: 17px; letter-spacing: .12em; }
+  .gate-open { letter-spacing: .18em; }
+}
+
+/* 指で触る画面: 押したあとに色が残らないように（次の選択肢で、同じ位置が選ばれて見えるのを防ぐ） */
+@media (hover: none) {
+  .choice-opt:hover, .ask-opt:hover, .btn:hover, .choice-opt:focus, .ask-opt:focus { background: none; }
+  .btn-start:hover { background: rgba(43,38,32,.86); transform: none; }
+  .gate-wrap:hover .gate-open { letter-spacing: .25em; }
+  .choice-opt:active, .ask-opt:active, .btn:active { background: rgba(43,38,32,.1); }
+  .ask-opt:active { background: rgba(244,240,232,.14); }
+}
+/* メニューのボタンを、指で押しやすい大きさに */
+@media (pointer: coarse) {
+  .btn-menu { width: 44px; height: 40px; top: 0; right: 2px; font-size: 22px; }
+  .btn { min-height: 44px; }
+  .choice-opt { min-height: 48px; }
+}
+
+/* 横向きのスマホ（高さが低い画面） */
+@media (max-height: 500px) and (orientation: landscape) {
+  .diary { height: calc(100vh - 24px); height: calc(100dvh - 24px); font-size: 15px; }
+  #screen-diary { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .choice { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .choice-box { padding: 12px; }
+  .choice-options { gap: 6px; }
+  .choice-opt { padding: 8px 12px; min-height: 0; }
+  .book { height: calc(100vh - 24px); height: calc(100dvh - 24px); }
+  .book-head { padding: 10px 16px 6px; }
+}
+@media (max-width: 520px) {
+  .diary { height: calc(100vh - 32px); height: calc(100dvh - 32px); }
+}
+
+/* タイトル: スマホの縦向きでは「はじめる」を少し小さくして、人物のドレスにかかりすぎないように */
+@media (max-aspect-ratio: 3/4) and (max-width: 520px) {
+  .btn-start { font-size: 16px; letter-spacing: .25em; padding: .7em 1.5em .7em 1.6em; }
+}
+/* タイトル: 横向きのスマホ（高さが低い画面）では、題字とボタンを詰める */
+@media (max-height: 500px) and (orientation: landscape) {
+  .title { font-size: clamp(20px, 7vh, 30px); }
+  .btn-start { font-size: 15px; padding: .6em 1.4em .6em 1.5em; }
+  .title-wrap { padding: 20px max(28px, env(safe-area-inset-left)); }
+}
