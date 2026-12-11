@@ -68,7 +68,10 @@
   }
 
   const bgm = { el: null, name: null };
+  // 本編で鳴らす曲。今はタイトル曲だけで公開するので空。曲を足す時は、assets/bgm/ に置いて名前（main、final）をここに書く
+  const BGM_FILES = [];
   function playBgm(name) {
+    if (!BGM_FILES.includes(name)) return;
     if (bgm.name === name) return;
     try {
       if (bgm.el) fadeOut(bgm.el, FADE_MS);
@@ -604,19 +607,21 @@
     });
     // SNS共有: エンドの名前とゲームの URL を載せる
     const shareUrl = () => (HAE.site && HAE.site.url) || (/^https?:/.test(location.protocol) ? location.origin + location.pathname : "");
-    const shareText = () => "『きっと最後はハッピーエンド』" + currentBook.starName + "の日記\n" + HAE.endingTitle(currentBook) + "にたどり着いた。";
-    const tag = () => (HAE.site && HAE.site.hashtag) || "きっと最後はハッピーエンド";
+    // 投稿文: 『ゲームタイトル』エンド「エンド名」にたどり着いた。／キャッチコピー／ブラウザゲーム ＋ ハッシュタグ ＋ URL
+    // キャッチコピーとハッシュタグは data/credits.js の HAE.site で変えられる
+    const shareText = () => {
+      const end = currentBook.endingName ? "エンド「" + currentBook.endingName + "」" : (HAE.TIER_NAMES[currentBook.tier] || "");
+      const site = HAE.site || {};
+      const second = [site.catchcopy, site.kind].filter(Boolean).join("／");
+      return "『きっと最後はハッピーエンド』" + end + "にたどり着いた。" + (second ? "\n" + second : "");
+    };
+    const tag = () => (HAE.site && HAE.site.hashtag) || "きっと最後は";
     // X: 投稿画面を開く（ハッシュタグと URL は X の欄に分けて渡す）
     $("btn-book-x").addEventListener("click", () => {
       if (!currentBook || !currentBook.tier) return;
       const q = new URLSearchParams({ text: shareText(), hashtags: tag() });
       if (shareUrl()) q.set("url", shareUrl());
       window.open("https://x.com/intent/post?" + q.toString(), "_blank", "noopener");
-    });
-    $("btn-book-copy").addEventListener("click", async () => {
-      if (!currentBook) return;
-      try { await navigator.clipboard.writeText(HAE.bookText(currentBook)); V.toast("コピーしました"); }
-      catch (e) { V.toast("コピーできませんでした"); }
     });
     $("btn-book-save").addEventListener("click", () => {
       if (!currentBook) return;

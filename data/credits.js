@@ -17,5 +17,8 @@ HAE.credits = {
 // 公開先の URL。決まったら書く（共有の投稿にこの URL が付く）。空のままなら、遊んでいるページの URL を使う
 HAE.site = {
   url: "https://dragonstarpresident.github.io/kitto-happyend/",
-  hashtag: "きっと最後はハッピーエンド",
+  // Xでポストした時の投稿文。1行目はエンド名、2行目は「キャッチコピー／種類」、その後にハッシュタグとURL
+  catchcopy: "10の25乗通りの物語で、ハッピーエンドを目指せ。",
+  kind: "ブラウザゲーム",
+  hashtag: "きっと最後は",
 };
