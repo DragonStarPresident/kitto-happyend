@@ -358,7 +358,8 @@
         const row = document.createElement("div");
         row.className = "cr-row";
         const r = document.createElement("span"); r.className = "cr-role"; r.textContent = sec.role;
-        const n = document.createElement("span"); n.className = "cr-name"; n.textContent = sec.names.join("、");
+        const n = document.createElement(sec.url ? "a" : "span"); n.className = "cr-name"; n.textContent = sec.names.join("、");
+        if (sec.url) { n.href = sec.url; n.target = "_blank"; n.rel = "noopener"; n.classList.add("cr-link"); n.addEventListener("click", (e) => e.stopPropagation()); }
         row.append(r, n);
         list.appendChild(row);
       });

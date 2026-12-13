@@ -9,6 +9,7 @@ HAE.credits = {
     { role: "音楽", names: ["Created with Suno AI"] },
     { role: "テストプレー", names: ["ドクター"] },
     { role: "制作", names: ["株式会社DragonStar"] },
+    { role: "X", names: ["@beachside_dr"], url: "https://x.com/beachside_dr" },
   ],
   // 最後に一行だけ出す言葉
   thanks: "そして、この日記を最後まで読んでくれた、あなたへ。",
