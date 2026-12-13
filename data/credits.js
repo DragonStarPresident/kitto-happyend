@@ -19,7 +19,7 @@ HAE.credits = {
 HAE.site = {
   url: "https://dragonstarpresident.github.io/kitto-happyend/",
   // Xでポストした時の投稿文。1行目はエンド名、2行目は「キャッチコピー／種類」、その後にハッシュタグとURL
-  catchcopy: "10の25乗通りの物語で、ハッピーエンドを目指せ。",
+  catchcopy: "数億通りの中のあなただけの物語で、ハッピーエンドを目指せ。",
   kind: "ブラウザゲーム",
   hashtag: "きっと最後は",
 };
